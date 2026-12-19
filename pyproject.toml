@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "whoisjsonapi"
+version = "0.1.0"
+description = "Typed Python client for the WhoisJSONAPI v1 domain data API"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["httpx>=0.28,<1"]
+
+[project.urls]
+Homepage = "https://whoisjsonapi.com"
+Repository = "https://github.com/whoisjsap/python-sdk"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "mypy>=1.13", "build>=1.2", "setuptools>=77"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+whoisjsonapi = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

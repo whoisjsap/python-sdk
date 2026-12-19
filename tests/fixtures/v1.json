@@ -1,0 +1,758 @@
+{
+  "revision": "whoisjsonapi-v1-synthetic-1",
+  "cases": [
+    {
+      "id": "whois-missing",
+      "operation": "whois",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/example.com",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": {\n    \"domain\": \"example.com\",\n    \"dnssec\": false,\n    \"created_date\": \"unusual registry date\",\n    \"status\": [],\n    \"name_servers\": []\n  },\n  \"future_registry_field\": 7\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": {
+            "domain": "example.com",
+            "dnssec": false,
+            "created_date": "unusual registry date",
+            "status": [],
+            "name_servers": []
+          },
+          "future_registry_field": 7
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "whois-null",
+      "operation": "whois",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/example.com",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": {\n    \"domain\": \"example.com\",\n    \"dnssec\": false,\n    \"created_date\": \"unusual registry date\",\n    \"status\": [],\n    \"name_servers\": []\n  },\n  \"future_registry_field\": 7,\n  \"registrar\": null\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": {
+            "domain": "example.com",
+            "dnssec": false,
+            "created_date": "unusual registry date",
+            "status": [],
+            "name_servers": []
+          },
+          "future_registry_field": 7,
+          "registrar": null
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "bulk-mixed",
+      "operation": "bulk_whois",
+      "input": {
+        "argument": [
+          "example.com",
+          "bad.example",
+          "example.com"
+        ],
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/domains",
+        "query": {
+          "d": "example.com,bad.example,example.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domains\": [\n    {\n      \"domain\": {\n        \"domain\": \"example.com\",\n        \"dnssec\": false,\n        \"created_date\": \"unusual registry date\",\n        \"status\": [],\n        \"name_servers\": []\n      },\n      \"future_registry_field\": 7\n    },\n    {\n      \"domain\": \"bad.example\",\n      \"error\": true,\n      \"message\": \"Synthetic failure\",\n      \"code\": \"DOMAIN_NOT_FOUND\"\n    },\n    {\n      \"domain\": {\n        \"domain\": \"example.com\",\n        \"dnssec\": false,\n        \"created_date\": \"unusual registry date\",\n        \"status\": [],\n        \"name_servers\": []\n      },\n      \"future_registry_field\": 7\n    }\n  ]\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domains": [
+            {
+              "domain": {
+                "domain": "example.com",
+                "dnssec": false,
+                "created_date": "unusual registry date",
+                "status": [],
+                "name_servers": []
+              },
+              "future_registry_field": 7
+            },
+            {
+              "domain": "bad.example",
+              "error": true,
+              "message": "Synthetic failure",
+              "code": "DOMAIN_NOT_FOUND"
+            },
+            {
+              "domain": {
+                "domain": "example.com",
+                "dnssec": false,
+                "created_date": "unusual registry date",
+                "status": [],
+                "name_servers": []
+              },
+              "future_registry_field": 7
+            }
+          ]
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "bulk-all-errors",
+      "operation": "bulk_whois",
+      "input": {
+        "argument": [
+          "bad.example"
+        ],
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/domains",
+        "query": {
+          "d": "bad.example"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domains\": [\n    {\n      \"domain\": \"bad.example\",\n      \"error\": true,\n      \"message\": \"Synthetic failure\",\n      \"code\": \"DOMAIN_NOT_FOUND\"\n    }\n  ]\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domains": [
+            {
+              "domain": "bad.example",
+              "error": true,
+              "message": "Synthetic failure",
+              "code": "DOMAIN_NOT_FOUND"
+            }
+          ]
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "dns-partial",
+      "operation": "dns",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {
+          "types": [
+            "mx",
+            "A"
+          ]
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/dns/example.com",
+        "query": {
+          "types": "MX,A"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": \"example.com\",\n  \"domain_ascii\": \"example.com\",\n  \"status\": \"partial\",\n  \"resolver_policy\": \"synthetic\",\n  \"requested_types\": [\n    \"A\",\n    \"MX\"\n  ],\n  \"fetched_at\": null,\n  \"expires_at\": null,\n  \"records\": {\n    \"A\": [],\n    \"MX\": [\n      {\n        \"priority\": 10,\n        \"exchange\": \"mail.example.com\",\n        \"ttl\": 0,\n        \"value\": null\n      }\n    ]\n  },\n  \"warnings\": [\n    {\n      \"code\": \"DNS_TIMEOUT\",\n      \"type\": \"A\"\n    }\n  ]\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": "example.com",
+          "domain_ascii": "example.com",
+          "status": "partial",
+          "resolver_policy": "synthetic",
+          "requested_types": [
+            "A",
+            "MX"
+          ],
+          "fetched_at": null,
+          "expires_at": null,
+          "records": {
+            "A": [],
+            "MX": [
+              {
+                "priority": 10,
+                "exchange": "mail.example.com",
+                "ttl": 0,
+                "value": null
+              }
+            ]
+          },
+          "warnings": [
+            {
+              "code": "DNS_TIMEOUT",
+              "type": "A"
+            }
+          ]
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "dns-no_data",
+      "operation": "dns",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/dns/example.com",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": \"example.com\",\n  \"domain_ascii\": \"example.com\",\n  \"status\": \"no_data\",\n  \"resolver_policy\": \"synthetic\",\n  \"requested_types\": [\n    \"A\"\n  ],\n  \"fetched_at\": null,\n  \"expires_at\": null,\n  \"records\": {\n    \"A\": []\n  },\n  \"warnings\": []\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": "example.com",
+          "domain_ascii": "example.com",
+          "status": "no_data",
+          "resolver_policy": "synthetic",
+          "requested_types": [
+            "A"
+          ],
+          "fetched_at": null,
+          "expires_at": null,
+          "records": {
+            "A": []
+          },
+          "warnings": []
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "dns-nxdomain",
+      "operation": "dns",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/dns/example.com",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": \"example.com\",\n  \"domain_ascii\": \"example.com\",\n  \"status\": \"nxdomain\",\n  \"resolver_policy\": \"synthetic\",\n  \"requested_types\": [\n    \"A\"\n  ],\n  \"fetched_at\": null,\n  \"expires_at\": null,\n  \"records\": {\n    \"A\": []\n  },\n  \"warnings\": []\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": "example.com",
+          "domain_ascii": "example.com",
+          "status": "nxdomain",
+          "resolver_policy": "synthetic",
+          "requested_types": [
+            "A"
+          ],
+          "fetched_at": null,
+          "expires_at": null,
+          "records": {
+            "A": []
+          },
+          "warnings": []
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "dns-success",
+      "operation": "dns",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/dns/example.com",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": \"example.com\",\n  \"domain_ascii\": \"example.com\",\n  \"status\": \"success\",\n  \"resolver_policy\": \"synthetic\",\n  \"requested_types\": [\n    \"A\"\n  ],\n  \"fetched_at\": null,\n  \"expires_at\": null,\n  \"records\": {\n    \"A\": []\n  },\n  \"warnings\": []\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": "example.com",
+          "domain_ascii": "example.com",
+          "status": "success",
+          "resolver_policy": "synthetic",
+          "requested_types": [
+            "A"
+          ],
+          "fetched_at": null,
+          "expires_at": null,
+          "records": {
+            "A": []
+          },
+          "warnings": []
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "dns-future_status",
+      "operation": "dns",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/dns/example.com",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": \"example.com\",\n  \"domain_ascii\": \"example.com\",\n  \"status\": \"future_status\",\n  \"resolver_policy\": \"synthetic\",\n  \"requested_types\": [\n    \"A\"\n  ],\n  \"fetched_at\": null,\n  \"expires_at\": null,\n  \"records\": {\n    \"A\": []\n  },\n  \"warnings\": []\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": "example.com",
+          "domain_ascii": "example.com",
+          "status": "future_status",
+          "resolver_policy": "synthetic",
+          "requested_types": [
+            "A"
+          ],
+          "fetched_at": null,
+          "expires_at": null,
+          "records": {
+            "A": []
+          },
+          "warnings": []
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "status-active",
+      "operation": "domain_status",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/status/example.com",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": \"example.com\",\n  \"status\": \"active\"\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": "example.com",
+          "status": "active"
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "status-inactive",
+      "operation": "domain_status",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/status/example.com",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": \"example.com\",\n  \"status\": \"inactive\"\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": "example.com",
+          "status": "inactive"
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "history-scan",
+      "operation": "whois_history",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/example.com/history",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": \"example.com\",\n  \"history_status\": \"records_available\",\n  \"page_status\": \"scan_limited\",\n  \"events\": [],\n  \"observation\": null,\n  \"coverage\": {\n    \"scope\": \"all_sources\",\n    \"observation_count\": 0,\n    \"unreadable_observation_count\": 0,\n    \"first_observed_at\": null,\n    \"last_observed_at\": null,\n    \"archive_checked_at\": null,\n    \"empty_valid_until\": null\n  },\n  \"pagination\": {\n    \"limit\": 20,\n    \"has_more\": true,\n    \"next_cursor\": \"opaque-next\"\n  }\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": "example.com",
+          "history_status": "records_available",
+          "page_status": "scan_limited",
+          "events": [],
+          "observation": null,
+          "coverage": {
+            "scope": "all_sources",
+            "observation_count": 0,
+            "unreadable_observation_count": 0,
+            "first_observed_at": null,
+            "last_observed_at": null,
+            "archive_checked_at": null,
+            "empty_valid_until": null
+          },
+          "pagination": {
+            "limit": 20,
+            "has_more": true,
+            "next_cursor": "opaque-next"
+          }
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "history-none",
+      "operation": "whois_history",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/example.com/history",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": \"example.com\",\n  \"history_status\": \"no_records_confirmed\",\n  \"page_status\": \"no_history\",\n  \"events\": [],\n  \"observation\": null,\n  \"coverage\": {\n    \"scope\": \"all_sources\",\n    \"observation_count\": 0,\n    \"unreadable_observation_count\": 0,\n    \"first_observed_at\": null,\n    \"last_observed_at\": null,\n    \"archive_checked_at\": null,\n    \"empty_valid_until\": null\n  },\n  \"pagination\": {\n    \"limit\": 20,\n    \"has_more\": false,\n    \"next_cursor\": null\n  }\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": "example.com",
+          "history_status": "no_records_confirmed",
+          "page_status": "no_history",
+          "events": [],
+          "observation": null,
+          "coverage": {
+            "scope": "all_sources",
+            "observation_count": 0,
+            "unreadable_observation_count": 0,
+            "first_observed_at": null,
+            "last_observed_at": null,
+            "archive_checked_at": null,
+            "empty_valid_until": null
+          },
+          "pagination": {
+            "limit": 20,
+            "has_more": false,
+            "next_cursor": null
+          }
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "history-observation",
+      "operation": "whois_history",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/example.com/history",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": \"example.com\",\n  \"history_status\": \"records_available\",\n  \"page_status\": \"observation\",\n  \"events\": [],\n  \"observation\": {\n    \"source\": \"native\",\n    \"observed_at\": \"2026-01-01T00:00:00Z\",\n    \"last_checked_at\": \"2026-01-02T00:00:00Z\",\n    \"values\": {\n      \"domain.dnssec\": {\n        \"state\": \"present\",\n        \"value\": false\n      },\n      \"registrar.name\": {\n        \"state\": \"unavailable\",\n        \"reason\": \"not_recorded\"\n      }\n    },\n    \"comparison\": {\n      \"state\": \"no_comparison\",\n      \"message\": \"Synthetic observation\"\n    }\n  },\n  \"coverage\": {\n    \"scope\": \"all_sources\",\n    \"observation_count\": 0,\n    \"unreadable_observation_count\": 0,\n    \"first_observed_at\": null,\n    \"last_observed_at\": null,\n    \"archive_checked_at\": null,\n    \"empty_valid_until\": null\n  },\n  \"pagination\": {\n    \"limit\": 20,\n    \"has_more\": false,\n    \"next_cursor\": null\n  }\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": "example.com",
+          "history_status": "records_available",
+          "page_status": "observation",
+          "events": [],
+          "observation": {
+            "source": "native",
+            "observed_at": "2026-01-01T00:00:00Z",
+            "last_checked_at": "2026-01-02T00:00:00Z",
+            "values": {
+              "domain.dnssec": {
+                "state": "present",
+                "value": false
+              },
+              "registrar.name": {
+                "state": "unavailable",
+                "reason": "not_recorded"
+              }
+            },
+            "comparison": {
+              "state": "no_comparison",
+              "message": "Synthetic observation"
+            }
+          },
+          "coverage": {
+            "scope": "all_sources",
+            "observation_count": 0,
+            "unreadable_observation_count": 0,
+            "first_observed_at": null,
+            "last_observed_at": null,
+            "archive_checked_at": null,
+            "empty_valid_until": null
+          },
+          "pagination": {
+            "limit": 20,
+            "has_more": false,
+            "next_cursor": null
+          }
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "history-changes",
+      "operation": "whois_history",
+      "input": {
+        "argument": "example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/example.com/history",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"domain\": \"example.com\",\n  \"history_status\": \"records_available\",\n  \"page_status\": \"changes\",\n  \"events\": [\n    {\n      \"source\": \"native\",\n      \"previous_source\": \"whoxy\",\n      \"observed_at\": \"2026-01-02T00:00:00Z\",\n      \"previous_observed_at\": \"2026-01-01T00:00:00Z\",\n      \"changes\": [\n        {\n          \"path\": \"domain.dnssec\",\n          \"before\": {\n            \"state\": \"unavailable\",\n            \"reason\": \"not_recorded\"\n          },\n          \"after\": {\n            \"state\": \"present\",\n            \"value\": false\n          }\n        }\n      ]\n    }\n  ],\n  \"observation\": null,\n  \"coverage\": {\n    \"scope\": \"all_sources\",\n    \"observation_count\": 0,\n    \"unreadable_observation_count\": 0,\n    \"first_observed_at\": null,\n    \"last_observed_at\": null,\n    \"archive_checked_at\": null,\n    \"empty_valid_until\": null\n  },\n  \"pagination\": {\n    \"limit\": 20,\n    \"has_more\": false,\n    \"next_cursor\": null\n  }\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "domain": "example.com",
+          "history_status": "records_available",
+          "page_status": "changes",
+          "events": [
+            {
+              "source": "native",
+              "previous_source": "whoxy",
+              "observed_at": "2026-01-02T00:00:00Z",
+              "previous_observed_at": "2026-01-01T00:00:00Z",
+              "changes": [
+                {
+                  "path": "domain.dnssec",
+                  "before": {
+                    "state": "unavailable",
+                    "reason": "not_recorded"
+                  },
+                  "after": {
+                    "state": "present",
+                    "value": false
+                  }
+                }
+              ]
+            }
+          ],
+          "observation": null,
+          "coverage": {
+            "scope": "all_sources",
+            "observation_count": 0,
+            "unreadable_observation_count": 0,
+            "first_observed_at": null,
+            "last_observed_at": null,
+            "archive_checked_at": null,
+            "empty_valid_until": null
+          },
+          "pagination": {
+            "limit": 20,
+            "has_more": false,
+            "next_cursor": null
+          }
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "ssl-expired",
+      "operation": "ssl_certificate",
+      "input": {
+        "argument": "mail.example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/ssl/mail.example.com",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"hostname\": \"mail.example.com\",\n  \"port\": 443,\n  \"checked_at\": \"2026-01-03T00:00:00Z\",\n  \"status\": \"invalid\",\n  \"issues\": [\n    \"expired\"\n  ],\n  \"certificate\": {\n    \"subject_common_name\": \"mail.example.com\",\n    \"issuer\": {\n      \"country\": \"ZZ\",\n      \"organization\": \"Synthetic CA\",\n      \"common_name\": \"Synthetic Root\"\n    },\n    \"dns_names\": [\n      \"mail.example.com\"\n    ],\n    \"valid_from\": \"2025-01-01T00:00:00Z\",\n    \"expires_at\": \"2026-01-01T00:00:00Z\",\n    \"days_remaining\": -2,\n    \"serial_number\": \"01\",\n    \"fingerprint_sha256\": \"AA:BB\"\n  }\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "hostname": "mail.example.com",
+          "port": 443,
+          "checked_at": "2026-01-03T00:00:00Z",
+          "status": "invalid",
+          "issues": [
+            "expired"
+          ],
+          "certificate": {
+            "subject_common_name": "mail.example.com",
+            "issuer": {
+              "country": "ZZ",
+              "organization": "Synthetic CA",
+              "common_name": "Synthetic Root"
+            },
+            "dns_names": [
+              "mail.example.com"
+            ],
+            "valid_from": "2025-01-01T00:00:00Z",
+            "expires_at": "2026-01-01T00:00:00Z",
+            "days_remaining": -2,
+            "serial_number": "01",
+            "fingerprint_sha256": "AA:BB"
+          }
+        },
+        "attempts": 1
+      }
+    },
+    {
+      "id": "ssl-valid",
+      "operation": "ssl_certificate",
+      "input": {
+        "argument": "mail.example.com",
+        "kwargs": {}
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/ssl/mail.example.com",
+        "query": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Rate-Limit-Remaining": "0"
+        },
+        "body_text": "{\n  \"hostname\": \"mail.example.com\",\n  \"port\": 443,\n  \"checked_at\": \"2026-01-03T00:00:00Z\",\n  \"status\": \"valid\",\n  \"issues\": [],\n  \"certificate\": {\n    \"subject_common_name\": \"mail.example.com\",\n    \"issuer\": {\n      \"country\": \"ZZ\",\n      \"organization\": \"Synthetic CA\",\n      \"common_name\": \"Synthetic Root\"\n    },\n    \"dns_names\": [\n      \"mail.example.com\"\n    ],\n    \"valid_from\": \"2025-01-01T00:00:00Z\",\n    \"expires_at\": \"2026-01-01T00:00:00Z\",\n    \"days_remaining\": 20,\n    \"serial_number\": \"01\",\n    \"fingerprint_sha256\": \"AA:BB\"\n  }\n}"
+      },
+      "expected": {
+        "outcome": "success",
+        "data": {
+          "hostname": "mail.example.com",
+          "port": 443,
+          "checked_at": "2026-01-03T00:00:00Z",
+          "status": "valid",
+          "issues": [],
+          "certificate": {
+            "subject_common_name": "mail.example.com",
+            "issuer": {
+              "country": "ZZ",
+              "organization": "Synthetic CA",
+              "common_name": "Synthetic Root"
+            },
+            "dns_names": [
+              "mail.example.com"
+            ],
+            "valid_from": "2025-01-01T00:00:00Z",
+            "expires_at": "2026-01-01T00:00:00Z",
+            "days_remaining": 20,
+            "serial_number": "01",
+            "fingerprint_sha256": "AA:BB"
+          }
+        },
+        "attempts": 1
+      }
+    }
+  ]
+}
